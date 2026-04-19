@@ -1,47 +1,16 @@
 <?php
 
-function addItem($item)
-{
-    $newItem = [
-        'id'        => uniqid(),
-        'name'      => $item,
-        'completed' => false
-    ];
-
-    $list   = listItems();
-    $list[] = $newItem;
-
-    // ✅ Fix: pass path '/' so the cookie is readable site-wide
-    setcookie('todolist', json_encode($list), 0, '/');
-}
-
-function deleteItem($id)
-{
+function addItem($name) {
     $list = listItems();
-    $list = array_values(array_filter($list, function ($item) use ($id) {
-        return $item['id'] !== $id;
-    }));
-
-    // ✅ Fix: path '/' here too for consistency
+    $list[] = ['id' => uniqid(), 'name' => $name, 'completed' => false];
     setcookie('todolist', json_encode($list), 0, '/');
 }
 
-function listItems()
-{
-    if (isset($_COOKIE['todolist'])) {
-        return json_decode($_COOKIE['todolist'], true) ?? [];
-    }
+function deleteItem($id) {
+    $list = array_values(array_filter(listItems(), fn($i) => $i['id'] !== $id));
+    setcookie('todolist', json_encode($list), 0, '/');
+}
 
-    return [
-        [
-            'id'        => 'item-1',
-            'name'      => 'Example item',
-            'completed' => false
-        ],
-        [
-            'id'        => 'item-2',
-            'name'      => 'Another example item',
-            'completed' => true
-        ]
-    ];
+function listItems() {
+    return isset($_COOKIE['todolist']) ? json_decode($_COOKIE['todolist'], true) : [];
 }
